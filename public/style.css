@@ -1,0 +1,294 @@
+/* Genel görünüm */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.app-header {
+  padding: 16px 24px 10px;
+  background: #111827;
+  color: #e5e7eb;
+  border-bottom: 1px solid #1f2937;
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.app-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #d1d5db;
+}
+
+.app-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.app-main {
+  padding: 16px;
+}
+
+.meetings-root {
+  max-width: 1200px;
+  margin: 0 auto 32px;
+}
+
+.app-footer {
+  text-align: center;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 10px 0 16px;
+}
+
+/* Chipler */
+.pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pill-banko {
+  background: #16a34a22;
+  color: #bbf7d0;
+}
+
+.pill-favori {
+  background: #2563eb22;
+  color: #bfdbfe;
+}
+
+.pill-gizli {
+  background: #f9731622;
+  color: #fed7aa;
+}
+
+.pill-surpriz {
+  background: #eab30822;
+  color: #fef9c3;
+}
+
+.pill-bomba {
+  background: #b91c1c22;
+  color: #fecaca;
+}
+
+/* Meeting */
+.meeting {
+  margin-bottom: 24px;
+}
+
+.meeting-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.meeting-city {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.meeting-date {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.meeting-meta {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+/* Race card */
+.race-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  margin-bottom: 14px;
+}
+
+.race-header {
+  margin-bottom: 10px;
+}
+
+.race-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.race-info {
+  font-size: 12px;
+  color: #4b5563;
+  display: flex;
+  justify-content: space-between;
+}
+
+.race-time {
+  font-weight: 600;
+}
+
+/* Layout: tablo + küçük donut yan yana */
+.race-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.race-table-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.race-chart-wrapper {
+  flex: 0 0 260px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.race-chart-wrapper canvas {
+  width: 100%;
+  max-width: 260px;
+  height: 200px !important; /* büyük olmasın diye sabit yükseklik */
+}
+
+/* Tablo */
+.race-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.race-table thead {
+  background: #f3f4f6;
+}
+
+.race-table th,
+.race-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.race-table th:nth-child(1),
+.race-table td:nth-child(1),
+.race-table th:nth-child(4),
+.race-table td:nth-child(4),
+.race-table th:nth-child(5),
+.race-table td:nth-child(5) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.horse-name {
+  font-weight: 500;
+}
+
+/* Kategori pill */
+.cat-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cat-banko {
+  background: #16a34a22;
+  color: #166534;
+}
+
+.cat-favori {
+  background: #2563eb22;
+  color: #1d4ed8;
+}
+
+.cat-gizli {
+  background: #f9731622;
+  color: #c2410c;
+}
+
+.cat-surpriz {
+  background: #eab30822;
+  color: #a16207;
+}
+
+.cat-bomba {
+  background: #b91c1c22;
+  color: #991b1b;
+}
+
+/* Chart legend */
+.chart-legend {
+  list-style: none;
+  padding: 6px 0 0;
+  margin: 0;
+  width: 100%;
+  font-size: 11px;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.legend-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-percent {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+/* Hata */
+.error-text {
+  color: #ef4444;
+  font-size: 14px;
+}
+
+/* Küçük ekran */
+@media (max-width: 768px) {
+  .race-layout {
+    flex-direction: column;
+  }
+  .race-chart-wrapper {
+    flex: 0 0 auto;
+    max-width: 220px;
+    align-self: center;
+  }
+  .race-chart-wrapper canvas {
+    max-width: 220px;
+    height: 180px !important;
+  }
+}

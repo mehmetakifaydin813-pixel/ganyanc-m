@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Yeni Beygir AI – Ganyan Analiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 45%, #000 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 24px auto 40px;
+      padding: 0 16px 40px;
+    }
+
+    /* ÜST BAŞLIK  */
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f9fafb;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .page-subtitle strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    /* KATEGORİ ROSETLERİ (üstteki görsel) */
+
+    .category-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+      margin-bottom: 14px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e5e7eb;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .legend-banko {
+      background: #22c55e;
+    }
+
+    .legend-favori {
+      background: #60a5fa;
+    }
+
+    .legend-gizli {
+      background: #eab308;
+    }
+
+    .legend-surpriz {
+      background: #fb923c;
+    }
+
+    .legend-bomba {
+      background: #f97373;
+    }
+
+    /* TABLAR (Şanlıurfa / Bursa vs) */
+
+    #meeting-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #38bdf8;
+      color: #f9fafb;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #22c55e, #22c55e);
+      border-color: #22c55e;
+      color: #022c22;
+      font-weight: 700;
+    }
+
+    /* MEETING BİLGİ ÇİZGİSİ */
+
+    #meeting-info {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    #meeting-info span + span::before {
+      content: "•";
+      margin-right: 6px;
+      color: #4b5563;
+    }
+
+    /* RACE KARTI */
+
+    .race-card {
+      margin-top: 16px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, #1f2937 0, #020617 55%);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 16px 16px;
+    }
+
+    .race-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+      padding-bottom: 6px;
+    }
+
+    .race-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+
+    .race-meta {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      gap: 10px;
+    }
+
+    .race-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 12px;
+      margin-top: 8px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .race-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* TABLO */
+
+    .race-table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead tr {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    th,
+    td {
+      padding: 4px 6px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      color: #9ca3af;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 64, 175, 0.55);
+    }
+
+    .horse-name {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .col-agf {
+      width: 76px;
+    }
+
+    .col-no {
+      width: 40px;
+      text-align: center;
+    }
+
+    .col-klv,
+    .col-hnd,
+    .col-gs,
+    .col-puan,
+    .col-percent {
+      text-align: center;
+    }
+
+    .col-percent {
+      width: 50px;
+    }
+
+    /* KATEGORİ PİLL */
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .cat-banko {
+      background: rgba(22, 163, 74, 0.2);
+      border-color: #22c55e;
+      color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+    }
+
+    .cat-favori {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: #60a5fa;
+      color: #dbeafe;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+    }
+
+    .cat-gizli {
+      background: rgba(202, 138, 4, 0.3);
+      border-color: #eab308;
+      color: #fef9c3;
+    }
+
+    .cat-surpriz {
+      background: rgba(249, 115, 22, 0.28);
+      border-color: #fb923c;
+      color: #ffedd5;
+    }
+
+    .cat-bomba {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: #f97373;
+      color: #fee2e2;
+    }
+
+    /* GRAFİK + LİSTE */
+
+    .race-chart-wrapper {
+      position: relative;
+      min-height: 210px;
+      display: grid;
+      grid-template-rows: minmax(0, 150px) auto;
+      gap: 4px;
+    }
+
+    .race-chart-wrapper canvas {
+      width: 100% !important;
+      height: 160px !important;
+    }
+
+    .chart-legend {
+      list-style: none;
+      font-size: 11px;
+      color: #e5e7eb;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(75, 85, 99, 0.7);
+      max-height: 130px;
+      overflow-y: auto;
+    }
+
+    .chart-legend li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-percent {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      color: #a5b4fc;
+    }
+
+    /* ALT NOT */
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .footer-note strong {
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <h1 class="page-title">Ganyan Analiz</h1>
+      <p class="page-subtitle">
+        <strong>Yenibeygir</strong> verisinden çekilen yarışlar • Otomatik form &amp; puan analizi
+      </p>
+
+      <!-- BANKO / FAVORİ görseli -->
+      <div class="category-legend">
+        <span class="legend-pill">
+          <span class="legend-dot legend-banko"></span>
+          BANKO : Çok güçlü form, yüksek güven derecesi
+        </span>
+        <span class="legend-pill">
+          <span class="legend-dot legend-favori"></span>
+          FAVORİ : Kazanmaya yakın, formu iyi
+        </span>
+        <span class="legend-pill">
+          <span class="legend-dot legend-gizli"></span>
+          GİZLİ FAVORİ : AGF’de geri ama formu kuvvetli
+        </span>
+        <span class="legend-pill">
+          <span class="legend-dot legend-surpriz"></span>
+          SÜRPRİZ : Dereceleri fena değil, plase/ikili adayı
+        </span>
+        <span class="legend-pill">
+          <span class="legend-dot legend-bomba"></span>
+          BOMBA : Çok riskli ama patlama adayı
+        </span>
+      </div>
+    </header>
+
+    <div id="meeting-tabs"></div>
+    <div id="meeting-info"></div>
+
+    <main id="meetings-root">
+      Veriler yükleniyor...
+    </main>
+
+    <p class="footer-note">
+      Veri kaynağı: <strong>Yenibeygir + geçmiş performans</strong> • Eğitim ve hobi amaçlıdır, kupon sorumluluğu size aittir 🙂
+    </p>
+  </div>
+
+  <!-- ===========================================
+       YAPAY ZEKA BENZETİMLİ ANALİZ + GRAFİK
+       =========================================== -->
+  <script>
+    // Sıralamaya göre kategori (0 = en yüksek puan)
+    function getCategoryByRank(rank, total) {
+      if (rank === 0) return "BANKO";
+      if (rank === 1) return "FAVORİ";
+      if (rank === 2) return "GİZLİ FAVORİ";
+
+      const p = (rank / total) * 100;
+      if (p < 60) return "SÜRPRİZ";
+      return "BOMBA";
+    }
+
+    function getCategoryClass(cat) {
+      switch (cat) {
+        case "BANKO":
+          return "cat-banko";
+        case "FAVORİ":
+          return "cat-favori";
+        case "GİZLİ FAVORİ":
+          return "cat-gizli";
+        case "SÜRPRİZ":
+          return "cat-surpriz";
+        default:
+          return "cat-bomba";
+      }
+    }
+
+    // Atın kolonlarından puan üret (tamamen front-end “AI” hesabı)
+    function computeScore(horse) {
+      let score = 0;
+
+      // Klv (kilo): düşük kilo avantajlı
+      const klv = Number(horse.klv);
+      if (!isNaN(klv) && klv > 0) {
+        score += 30 * (1 / (klv + 1)); // kilo azaldıkça artar
+      }
+
+      // Handicap puanı: yüksek olanı ödüllendir
+      const hnd = Number(horse.hnd);
+      if (!isNaN(hnd) && hnd > 0) {
+        const norm = Math.min(Math.max((hnd - 50) / 30, 0), 1); // 50–80 arası
+        score += norm * 20;
+      }
+
+      // G/S20: "20 19" -> ilk sayı kazanma oranı gibi
+      if (typeof horse.gs20 === "string" && horse.gs20.trim()) {
+        const parts = horse.gs20
+          .trim()
+          .split(/\s+/)
+          .map((n) => Number(n))
+          .filter((n) => !isNaN(n));
+        if (parts.length >= 2 && parts[1] > 0) {
+          const winRate = parts[0] / parts[1];
+          score += winRate * 30; // max 30
+        }
+      }
+
+      // Son 10: küçük rakamlar daha iyi (ortalama ne kadar düşükse o kadar iyi)
+      if (typeof horse.last10 === "string" && horse.last10.trim()) {
+        const nums = horse.last10
+          .trim()
+          .split(/\s+/)
+          .map((n) => Number(n))
+          .filter((n) => !isNaN(n) && n > 0);
+        if (nums.length) {
+          const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+          const formScore = Math.max(0, 10 - avg) * 2; // max ~20
+          score += formScore;
+        }
+      }
+
+      // Ufak gürültü (beraberlik olmasın)
+      score += Math.random();
+
+      return Number(score.toFixed(1));
+    }
+
+    let ALL_MEETINGS = [];
+    let ACTIVE_MEETING_ID = null;
+
+    // TAB BUTONLARI -------------------------------------------------
+
+    function renderTabs() {
+      const tabsRoot = document.getElementById("meeting-tabs");
+      tabsRoot.innerHTML = "";
+
+      ALL_MEETINGS.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (m.id === ACTIVE_MEETING_ID ? " active" : "");
+        btn.textContent = `${m.name} (${m.date})`;
+        btn.addEventListener("click", () => {
+          ACTIVE_MEETING_ID = m.id;
+          renderTabs();
+          renderMeeting();
+        });
+        tabsRoot.appendChild(btn);
+      });
+    }
+
+    function setActiveFirstMeeting() {
+      if (ALL_MEETINGS.length > 0) {
+        ACTIVE_MEETING_ID = ALL_MEETINGS[0].id;
+      }
+    }
+
+    // SEÇİLİ ŞEHRİ ÇİZ ----------------------------------------------
+
+    function renderMeeting() {
+      const container = document.getElementById("meetings-root");
+      const infoEl = document.getElementById("meeting-info");
+      container.innerHTML = "";
+
+      const m = ALL_MEETINGS.find((mm) => mm.id === ACTIVE_MEETING_ID);
+      if (!m) {
+        infoEl.textContent = "";
+        return;
+      }
+
+      infoEl.innerHTML = `<span>${m.name}</span><span>${m.date}</span><span>Ülke: TR</span>`;
+
+      m.races.forEach((race) => {
+        const raceId = `${m.id}-${race.id}`;
+
+        // Eksik score varsa hesapla
+        race.horses.forEach((h) => {
+          if (h.score == null || isNaN(Number(h.score))) {
+            h.score = computeScore(h);
+          } else {
+            h.score = Number(h.score);
+          }
+        });
+
+        // Puana göre sırala
+        const horses = [...race.horses].sort((a, b) => b.score - a.score);
+        const totalScore =
+          horses.reduce((sum, h) => sum + (h.score || 0), 0) || 1;
+
+        // Kategori + yüzde ata
+        horses.forEach((h, index) => {
+          h.category = getCategoryByRank(index, horses.length);
+          h.percent = ((h.score / totalScore) * 100).toFixed(1);
+        });
+
+        const raceEl = document.createElement("article");
+        raceEl.className = "race-card";
+        raceEl.innerHTML = `
+          <header class="race-header">
+            <div class="race-title">${race.name}</div>
+            <div class="race-meta">
+              <span>${race.info}</span>
+              <span>Saat: ${race.time}</span>
+            </div>
+          </header>
+
+          <div class="race-layout">
+            <div class="race-table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-agf">AGF</th>
+                    <th class="col-no">No</th>
+                    <th>At</th>
+                    <th>Jokey</th>
+                    <th class="col-klv">Klv</th>
+                    <th>Son 10</th>
+                    <th class="col-hnd">Hnd</th>
+                    <th class="col-gs">G/S20</th>
+                    <th class="col-puan">Puan</th>
+                    <th class="col-percent">%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${horses
+                    .map(
+                      (h) => `
+                    <tr>
+                      <td class="col-agf">
+                        <span class="cat-pill ${getCategoryClass(
+                          h.category
+                        )}">${h.category}</span>
+                      </td>
+                      <td class="col-no">${h.no}</td>
+                      <td class="horse-name">${h.name}</td>
+                      <td>${h.jockey || ""}</td>
+                      <td class="col-klv">${h.klv ?? ""}</td>
+                      <td>${h.last10 || ""}</td>
+                      <td class="col-hnd">${h.hnd ?? ""}</td>
+                      <td class="col-gs">${h.gs20 ?? ""}</td>
+                      <td class="col-puan">${h.score.toFixed(1)}</td>
+                      <td class="col-percent">${h.percent}</td>
+                    </tr>
+                  `
+                    )
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="race-chart-wrapper">
+              <canvas id="chart-${raceId}"></canvas>
+              <ul id="legend-${raceId}" class="chart-legend"></ul>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(raceEl);
+
+        // GRAFİĞİ ÇİZ
+        setTimeout(() => {
+          const ctx = document.getElementById(`chart-${raceId}`);
+          if (!ctx) return;
+
+          const labels = horses.map((h) => `${h.no} - ${h.name}`);
+          const data = horses.map((h) => Number(h.percent));
+
+          const COLORS = [
+            "#4ade80",
+            "#60a5fa",
+            "#fb923c",
+            "#f97373",
+            "#a78bfa",
+            "#facc15",
+            "#2dd4bf",
+            "#38bdf8",
+            "#f97316",
+            "#22c55e",
+            "#ef4444",
+            "#e879f9",
+          ];
+
+          const chart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels,
+              datasets: [
+                {
+                  data,
+                  backgroundColor: data.map(
+                    (_, i) => COLORS[i % COLORS.length]
+                  ),
+                  borderWidth: 0,
+                  hoverOffset: 4,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: "65%",
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (context) => {
+                      const h = horses[context.dataIndex];
+                      return `${h.no} - ${h.name}: ${h.percent}% (Puan: ${
+                        h.score
+                      })`;
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          const legendEl = document.getElementById(`legend-${raceId}`);
+          const bg = chart.data.datasets[0].backgroundColor;
+          legendEl.innerHTML = horses
+            .map((h, i) => {
+              const c = bg[i % bg.length];
+              return `
+                <li>
+                  <span class="legend-color" style="background:${c};"></span>
+                  <span class="legend-name">${h.no} - ${h.name}</span>
+                  <span class="legend-percent">${h.percent}%</span>
+                </li>
+              `;
+            })
+            .join("");
+        }, 0);
+      });
+    }
+
+    // VERİYİ YÜKLE (races.json) ------------------------------------
+
+    async function loadData() {
+      const root = document.getElementById("meetings-root");
+      root.textContent = "Veriler yükleniyor...";
+
+      try {
+        const res = await fetch("races.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        ALL_MEETINGS = data;
+        setActiveFirstMeeting();
+        renderTabs();
+        renderMeeting();
+      } catch (err) {
+        console.error(err);
+        root.textContent =
+          "Veriler yüklenirken bir hata oluştu: " + err.message;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
